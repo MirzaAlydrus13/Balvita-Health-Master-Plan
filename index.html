@@ -36,6 +36,17 @@ nav{flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!import
 #sm{position:fixed;right:314px;top:128px;z-index:5;width:200px;background:#10234aee;color:#fff;border-radius:16px;padding:10px;font-size:12px}#sm button{padding:4px 9px;margin:4px 3px 0 0;font-size:12px}#sm.min #st,#sm.min button:not(:last-child){display:none}
 @media(max-width:900px){#sm{right:8px;top:118px;width:150px}}
 #lcc table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}#lcc td,#lcc th{border-bottom:1px solid #cde;padding:5px;text-align:left}#lcc input{width:100%;padding:12px;border-radius:10px;border:1px solid #9bb;font:inherit}#sm{width:230px;max-height:calc(100vh - 220px);overflow:auto}
+\n/* Panel collapse controls for presentation/mobile */
+.panel-toggle{position:absolute!important;top:5px;right:5px;z-index:20;padding:2px 9px!important;min-width:28px;height:27px;font-weight:700;font-size:16px!important;line-height:20px;border-radius:8px!important;background:#1a9a9e!important;color:#fff!important;box-shadow:0 2px 8px #0003}
+#tp,#hud,aside,nav{position:fixed}
+#tp,#hud,aside,nav{padding-top:34px!important}
+#tp.panel-collapsed,#hud.panel-collapsed,aside.panel-collapsed{width:auto!important;max-width:calc(100vw - 24px)!important;max-height:none!important;overflow:hidden!important;padding:8px 42px 8px 10px!important;min-height:34px}
+#tp.panel-collapsed>*:not(.panel-toggle):not(b),#hud.panel-collapsed>*:not(.panel-toggle):not(b),aside.panel-collapsed>*:not(.panel-toggle):not(h2){display:none!important}
+#tp.panel-collapsed b,#hud.panel-collapsed b,aside.panel-collapsed h2{display:block!important;margin:0!important;white-space:nowrap}
+nav.panel-collapsed{width:auto!important;left:auto!important;right:12px!important;bottom:12px!important;padding:8px 42px 8px 10px!important;min-height:34px!important;overflow:hidden!important;justify-content:flex-start!important}
+nav.panel-collapsed>*:not(.panel-toggle){display:none!important}
+@media(max-width:700px){.panel-toggle{top:4px!important;right:4px!important}#tp,#hud,aside{padding-top:32px!important}#tp.panel-collapsed,#hud.panel-collapsed,aside.panel-collapsed{max-width:calc(100vw - 20px)!important}}
+
 </style></head><body>
 <header><img id="logo" alt="BALVITA HEALTH"><small>Grand City, Balikpapan, Indonesia</small></header>
 <aside><h2 id="name">Eksterior</h2><p id="info"></p><img id="ref" alt="Foto referensi"><small>Ketuk foto referensi untuk memperbesar.</small><div id="list"></div></aside>
@@ -4055,4 +4066,26 @@ function play10(me){let i=0,used=0,skip=0;const next=()=>{if($('#lc').style.disp
  [a,...w].sort(()=>Math.random()-.5).forEach(o=>{btn('#lcc',o,done);opts.push($('#lcc').lastChild)});
  const tick=()=>{const l=Math.max(0,10-(Date.now()-t0)/1000);$('#tl').textContent='⏱ '+Math.ceil(l)+' detik';if(!l)done()};tick();qt=setInterval(tick,100)};next()}
 (function loop(){requestAnimationFrame(loop);if(goal){C.position.lerp(goal.p,.09);O.target.lerp(goal.t,.09);if(C.position.distanceTo(goal.p)<.05)goal=null}if(walk)step();else O.update();anim();R.render(S,C)})();
-</script></body></html>
+</script>\n<script>
+(()=>{
+ const specs=[
+  {id:'tp',keep:'b',key:'time-view'},
+  {id:'hud',keep:'b',key:'quiz-panel'},
+  {id:'nav',keep:null,key:'bottom-menu'},
+  {id:'aside',keep:'h2',key:'info-panel'}
+ ];
+ const install=spec=>{
+  const el=document.getElementById(spec.id);if(!el||el.querySelector(':scope > .panel-toggle'))return;
+  const btn=document.createElement('button');btn.className='panel-toggle';btn.type='button';btn.setAttribute('aria-label','Ciutkan atau tampilkan panel');
+  const update=()=>{const c=el.classList.contains('panel-collapsed');btn.textContent=c?'+':'−';btn.title=c?'Tampilkan panel':'Ciutkan panel';btn.setAttribute('aria-expanded',String(!c));};
+  btn.addEventListener('click',ev=>{ev.stopPropagation();el.classList.toggle('panel-collapsed');try{localStorage.setItem('balvita-panel-'+spec.key,el.classList.contains('panel-collapsed')?'1':'0')}catch(e){}update()});
+  el.appendChild(btn);
+  try{if(localStorage.getItem('balvita-panel-'+spec.key)==='1')el.classList.add('panel-collapsed')}catch(e){}
+  update();
+ };
+ specs.forEach(install);
+ // HUD is rebuilt by the quiz function; reattach its collapse button if needed.
+ const hud=document.getElementById('hud');if(hud){new MutationObserver(()=>install(specs[1])).observe(hud,{childList:true});}
+})();
+</script>
+</body></html>
